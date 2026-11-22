@@ -1185,7 +1185,7 @@ if (snap) console.log(snap.template, snap.current_step, snap.updated_at);
 
 ### Ownership and limits
 
-A stream belongs to the credential that started it. An agent can never advance a webhook's stream or another registration's, even under the same `correlation_id`. Updates are throttled to ~6/min per correlation and 10 new streams/min per producer; free agent accounts get 5 new streams/day (`402 free_limit_reached`). Creation is the only charged leg.
+A stream belongs to the credential that started it. An agent can never advance a webhook's stream or another registration's, even under the same `correlation_id`. Updates are throttled to a burst of ~6/min per correlation, then one per 10 seconds (the `429` carries `retry_after`, at most 10), and 10 new streams/min per producer; free agent accounts get 5 new streams/day (`402 free_limit_reached`). Creation is the only charged leg.
 
 ## Verifying outgoing webhooks
 
