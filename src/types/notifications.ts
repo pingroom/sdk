@@ -109,8 +109,7 @@ export interface PingInput {
    * A send that asks for something a replacement cannot do (`requires_ack`,
    * `is_urgent`, `attachment_ids`, `tags`, `action_number`, or a
    * `correlation_id`, `reply_to` or `action_icon` that differs from the stored
-   * one) always sends a new Ping. While the server has replacing switched off
-   * the key is stored and ignored.
+   * one) always sends a new Ping.
    */
   replaceKey?: string;
   /**

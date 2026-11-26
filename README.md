@@ -297,9 +297,8 @@ checklist cannot. `notifications.replace()` refuses each of those with its own
 `replaceKey` that cannot replace simply sends a new ping. A send that asks for
 something a replacement cannot do (`requires_ack`, `is_urgent`, `attachment_ids`,
 `tags`, `action_number`, or a different `correlation_id`, `reply_to` or
-`action_icon`) always sends a new ping. A 404 with no `code` from
-`replace()` means the server has not switched replacing on yet, and a
-`replaceKey` is stored and ignored until it does.
+`action_icon`) always sends a new ping. A 404 from `replace()` with the code
+`notification_not_found` means no ping with that id is in that room.
 
 ### Taking back a ping
 
@@ -326,8 +325,7 @@ longer be replaced: `notifications.replace()` answers `ping_withdrawn`, and a
 Removal is best effort. A phone that is offline, has the app force-quit or
 restricts background activity keeps the notification until it next opens the app,
 and only recent builds of the iPhone and Android apps remove it (the web app, the
-Apple Watch and Vision Pro do not). A 404 with no `code` from `withdraw()` means
-the server has not switched withdrawing on yet.
+Apple Watch and Vision Pro do not).
 
 > Security note: an agent credential is a bearer token. Keep it server-side. Do not embed a long-lived token in a browser bundle or a public client.
 

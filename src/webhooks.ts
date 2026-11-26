@@ -162,8 +162,7 @@ export interface IncomingWebhookPayload {
    * A fire that asks for something a replacement cannot do (`requires_ack`,
    * `is_urgent`, `tags`, or a different `action`, `emoji`, `icon`, `color`,
    * `correlation_id` or `reply_to`) always sends a new Ping. Not for
-   * `live_status`. While the server has replacing switched off the key is
-   * stored and ignored.
+   * `live_status`.
    */
   replaceKey?: string;
   /**

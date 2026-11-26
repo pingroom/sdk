@@ -134,7 +134,7 @@ export const LIVE_CLAIM_ERROR_CODES = [
 /**
  * The coded refusals of `notifications.replace()` (PUT
  * `/api/agent/rooms/{inviteCode}/notifications/{notificationId}`). A bare 404
- * with no `code` means the server has replacing a Ping switched off.
+ * with no `code` means no room has that invite code.
  *
  * Server: `PingReplacement` / `PingReplacementService`. A `broadcast()` or
  * `sendIncomingWebhook()` carrying `replaceKey` never answers these: when the
@@ -172,7 +172,7 @@ export const REPLACE_ERROR_CODES = [
 /**
  * The coded refusals of `notifications.withdraw()` (POST
  * `/api/agent/rooms/{inviteCode}/notifications/{notificationId}/withdraw`). A
- * bare 404 with no `code` means the server has withdrawing a Ping switched off.
+ * bare 404 with no `code` means no room has that invite code.
  * Withdrawing a Ping that is already withdrawn is not a refusal: it answers 200
  * and does nothing.
  *

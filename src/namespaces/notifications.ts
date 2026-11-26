@@ -82,8 +82,8 @@ export class NotificationsApi {
    *
    * Only an ordinary ping you sent in a private room, under 24 hours old and
    * replaced fewer than 20 times, can be replaced. Every refusal has its own
-   * `error.code` ({@link REPLACE_ERROR_CODES}); a 404 with no code means the
-   * server has replacing switched off.
+   * `error.code` ({@link REPLACE_ERROR_CODES}); a 404 with no code means no
+   * room has that invite code.
    */
   replace(inviteCode: string, notificationId: string, ping: ReplacePingInput): Promise<PingResult> {
     requireNonEmpty(inviteCode, 'inviteCode');
@@ -109,8 +109,8 @@ export class NotificationsApi {
    *
    * Only an ordinary ping you sent in a private room and under 24 hours old can
    * be withdrawn, the same pings that can be replaced. Every refusal has its own
-   * `error.code` ({@link WITHDRAW_ERROR_CODES}); a 404 with no code means the
-   * server has withdrawing switched off.
+   * `error.code` ({@link WITHDRAW_ERROR_CODES}); a 404 with no code means no
+   * room has that invite code.
    *
    * Removal is best effort: a phone that is offline, has the app force-quit or
    * restricts background activity keeps the notification until it next opens
