@@ -27,7 +27,12 @@ export type AgentScope =
   | 'pingroom:handoffs:create'
   | 'pingroom:live:write'
   | 'pingroom:profile:write'
-  | 'pingroom:codes:redeem';
+  | 'pingroom:codes:redeem'
+  | 'pingroom:members:write'
+  | 'pingroom:rooms:delete'
+  | 'pingroom:triggers:write'
+  | 'pingroom:account:read'
+  | 'pingroom:account:write';
 
 /** A known scope, or any forward-compatible string (keeps autocomplete on the knowns). */
 export type ScopeInput = AgentScope | (string & {});
