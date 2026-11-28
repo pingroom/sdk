@@ -12,6 +12,17 @@ function characterLength(value: string): number {
   return Array.from(value).length;
 }
 
+// Laravel's TrimStrings middleware (`Str::trim`) strips Unicode whitespace
+// (PCRE's `\s` under /u, which JS's `\s` covers but for U+0085), NUL, and
+// `Str::INVISIBLE_CHARACTERS` from both ends of every string field before
+// validation. Copied from laravel/framework's Str.php.
+const LARAVEL_TRIM = /^[\s\u0085\0\u{0009}\u{0020}\u{00A0}\u{00AD}\u{034F}\u{061C}\u{115F}\u{1160}\u{17B4}\u{17B5}\u{180E}\u{2000}\u{2001}\u{2002}\u{2003}\u{2004}\u{2005}\u{2006}\u{2007}\u{2008}\u{2009}\u{200A}\u{200B}\u{200C}\u{200D}\u{200E}\u{200F}\u{202F}\u{205F}\u{2060}\u{2061}\u{2062}\u{2063}\u{2064}\u{2065}\u{206A}\u{206B}\u{206C}\u{206D}\u{206E}\u{206F}\u{3000}\u{2800}\u{3164}\u{FEFF}\u{FFA0}\u{1D159}\u{1D173}\u{1D174}\u{1D175}\u{1D176}\u{1D177}\u{1D178}\u{1D179}\u{1D17A}\u{E0020}]+|[\s\u0085\0\u{0009}\u{0020}\u{00A0}\u{00AD}\u{034F}\u{061C}\u{115F}\u{1160}\u{17B4}\u{17B5}\u{180E}\u{2000}\u{2001}\u{2002}\u{2003}\u{2004}\u{2005}\u{2006}\u{2007}\u{2008}\u{2009}\u{200A}\u{200B}\u{200C}\u{200D}\u{200E}\u{200F}\u{202F}\u{205F}\u{2060}\u{2061}\u{2062}\u{2063}\u{2064}\u{2065}\u{206A}\u{206B}\u{206C}\u{206D}\u{206E}\u{206F}\u{3000}\u{2800}\u{3164}\u{FEFF}\u{FFA0}\u{1D159}\u{1D173}\u{1D174}\u{1D175}\u{1D176}\u{1D177}\u{1D178}\u{1D179}\u{1D17A}\u{E0020}]+$/gu;
+
+/** A string as the server measures it: trimmed the way TrimStrings trims it. */
+export function trimLikeLaravel(value: string): string {
+  return value.replace(LARAVEL_TRIM, '');
+}
+
 export function assertMaxLength(value: unknown, max: number, field: string): void {
   if (value === undefined || value === null) {
     return;
@@ -19,7 +30,8 @@ export function assertMaxLength(value: unknown, max: number, field: string): voi
   if (typeof value !== 'string') {
     throw new PingRoomError(`\`${field}\` must be a string.`, { code: 'invalid_request' });
   }
-  const length = characterLength(value);
+  // Measured after the server's trim: padding the server strips never counts.
+  const length = characterLength(trimLikeLaravel(value));
   if (length > max) {
     throw new PingRoomError(
       `\`${field}\` may have at most ${max} characters (got ${length}).`,

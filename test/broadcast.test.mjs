@@ -84,6 +84,30 @@ test('broadcast accepts public-room Ping boundaries and forwards the title', asy
   assert.deepEqual(JSON.parse(calls[0].init.body), { message, title });
 });
 
+test('a message at the cap with padding the server trims is sent, not refused', async () => {
+  const calls = [];
+  const pr = new PingRoom({
+    token: 't',
+    fetch: async (url, init) => {
+      calls.push(init);
+      return new Response(JSON.stringify({ id: 'n1' }), { status: 201 });
+    },
+  });
+  // Laravel trims every string field (Unicode whitespace and invisible
+  // characters) before it counts. Counted untrimmed, these were refused here.
+  const message = ` \u00a0${'m'.repeat(160)}\u200b\n`;
+  const title = `\t${'t'.repeat(40)}\u3000`;
+
+  await pr.broadcast('public1', { message, title });
+
+  assert.equal(calls.length, 1);
+  assert.deepEqual(JSON.parse(calls[0].body), { message, title });
+  assert.throws(
+    () => pr.broadcast('ab12', { message: ` ${'m'.repeat(161)} ` }),
+    (error) => error instanceof PingRoomError && /message.*160.*161/.test(error.message),
+  );
+});
+
 test('broadcast rejects only the public ceiling locally and leaves private-room enforcement to the server', async () => {
   let requests = 0;
   const pr = new PingRoom({
