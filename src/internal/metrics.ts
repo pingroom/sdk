@@ -6,6 +6,7 @@
 // of a currency code is checked, so a code the server accepts is never refused.
 
 import { PingRoomError } from '../errors.js';
+import { trimLikeLaravel } from './guards.js';
 import type { MetricFormat } from '../types/metrics.js';
 
 /** Metrics one room can hold (`RoomMetric::MAX_PER_ROOM`). */
@@ -28,6 +29,8 @@ const DECIMAL = /^-?\d+(?:\.\d+)?$/;
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u001F\u007F-\u009F]/;
 
+// The server trims every string field before it counts (TrimStrings), so the
+// text value cap is measured on the trimmed value; the raw one is what is sent.
 const characterLength = (value: string): number => Array.from(value).length;
 
 function invalid(message: string): PingRoomError {
@@ -88,7 +91,7 @@ function assertTextValue(value: unknown, field: string): void {
   if (typeof value !== 'string') {
     throw invalid(`\`${field}\` must be a string for the text format.`);
   }
-  if (characterLength(value) > MAX_METRIC_TEXT_VALUE_LENGTH || value.trim() === '') {
+  if (characterLength(trimLikeLaravel(value)) > MAX_METRIC_TEXT_VALUE_LENGTH || value.trim() === '') {
     throw invalid(`\`${field}\` must be 1–${MAX_METRIC_TEXT_VALUE_LENGTH} characters for the text format.`);
   }
   if (CONTROL.test(value)) {
@@ -149,7 +152,7 @@ export function assertMetricFields(fields: MetricWriteFields, { requireValue }: 
   } else {
     // No format and a string: text for a new metric, a number for an existing
     // numeric one. Hold it to the limits both would.
-    if (characterLength(value) > MAX_METRIC_TEXT_VALUE_LENGTH || value.trim() === '' || CONTROL.test(value)) {
+    if (characterLength(trimLikeLaravel(value)) > MAX_METRIC_TEXT_VALUE_LENGTH || value.trim() === '' || CONTROL.test(value)) {
       throw invalid(`\`${name('value')}\` must be a number, or a string of 1–${MAX_METRIC_TEXT_VALUE_LENGTH} characters without control characters.`);
     }
   }

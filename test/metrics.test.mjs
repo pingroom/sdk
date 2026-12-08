@@ -82,6 +82,26 @@ test('metrics.set accepts every value the server accepts', async () => {
   assert.equal(calls.length, 11);
 });
 
+test('metrics.set counts a text value after the server trims it, and sends it as given', async () => {
+  const { calls, fetchMock } = recorder({ '*': ({ init }) => ({ body: stored({ ...JSON.parse(init.body) }) }) });
+  const pr = new PingRoom({ token: 't', fetch: fetchMock });
+  // Laravel's TrimStrings strips Unicode whitespace and invisible characters
+  // before the 24-character cap is checked.
+  const padded = ` \u00a0${'x'.repeat(24)}\u200b\u3000`;
+
+  await pr.metrics.set('ab12', 'k', { value: padded });
+  await pr.metrics.set('ab12', 'k', { value: padded, format: 'text' });
+
+  assert.equal(calls.length, 2);
+  assert.equal(JSON.parse(calls[0].init.body).value, padded);
+  assert.equal(JSON.parse(calls[1].init.body).value, padded);
+  assert.throws(
+    () => pr.metrics.set('ab12', 'k', { value: ` ${'x'.repeat(25)} `, format: 'text' }),
+    (error) => error instanceof PingRoomError && /1–24 characters/.test(error.message),
+  );
+  assert.equal(calls.length, 2);
+});
+
 test('metrics.set refuses a write the server would refuse, before any request', async () => {
   const { calls, fetchMock } = recorder({});
   const pr = new PingRoom({ token: 't', fetch: fetchMock });
